@@ -2,15 +2,38 @@
 
 「终场之前」是一个足球高光抽卡游戏。本期卡池有 10,400 位真实球员、10,403 张卡，其中 7 张为世界杯时刻卡。玩家可以收集不同赛季和比赛的卡片，组建 4-3-3 首发阵容。
 
-## 启动
+## 电脑端一键启动
 
-需要 Node.js 20 或更新版本。进入项目目录执行：
+Windows 和 macOS 都可以本地运行。第一次安装 Node.js 并解压源码，以后在项目文件夹里执行 `npm start` 就能开玩。
+
+1. **安装 Node.js。** 项目要求 Node.js 20 或更新版本，首次安装选官网标有 **LTS** 的版本。安装完成后打开一个新终端，输入 `node --version` 查看版本。[下载 Node.js](https://nodejs.org/en/download)
+2. **下载并解压。** 在 GitHub 仓库点击绿色的 **Code**，选择 **Download ZIP**。把 ZIP 完整解压，打开能看到 `package.json`、`server.mjs` 和 `assets` 的那一层文件夹。[直接下载源码 ZIP](https://github.com/Spark-Howard/PitchPacks/archive/refs/heads/main.zip)
+3. **在该文件夹打开终端。**
+   - **Windows**　在文件资源管理器打开解压后的项目文件夹，点顶部地址栏，输入 `cmd` 后按回车。
+   - **macOS**　打开「终端」，输入 `cd `（最后留一个空格），把 Finder 里的项目文件夹拖进去，再按回车。
+4. **启动服务。** 复制下面这条命令并按回车。项目只依赖 Node.js 自带的模块，可以直接启动。
+
+   ```sh
+   npm start
+   ```
+5. **打开游戏。** 看到终端显示「关键一抽」和本地网址后，保持终端运行，在浏览器点开下方链接。点击单抽或十连卡包就能开始。玩完回到终端按 `Ctrl+C` 停止服务，下次再执行同一条启动命令即可。[开始游玩](http://127.0.0.1:5173/#packs)
+
+### 已安装 Git
+
+可以在终端用以下三条命令下载并启动，然后打开 [游戏页面](http://127.0.0.1:5173/#packs)。
 
 ```sh
+git clone https://github.com/Spark-Howard/PitchPacks.git
+cd PitchPacks
 npm start
 ```
 
-在浏览器中打开 [http://127.0.0.1:5173](http://127.0.0.1:5173)。项目无需安装依赖，端口可用 `PORT` 环境变量配置。
+### 常见问题
+
+- **找不到 `node` 或 `npm`**　重新打开终端再试。若 `node --version` 仍无结果，重新运行 Node.js 安装程序。Windows PowerShell 若提示 `npm.ps1` 无法执行，可在同一文件夹运行 `node server.mjs`。
+- **找不到 `package.json`**　终端需要打开在解压后的项目根目录。若解压后有两层同名文件夹，进入包含 `package.json` 的那一层。
+- **端口 5173 已被占用**　如果之前已经启动游戏，可以直接打开原网址。也可以换端口。Windows 命令提示符执行 `set "PORT=5174" && npm start`，macOS 终端执行 `PORT=5174 npm start`，然后打开 [5174 端口的游戏页面](http://127.0.0.1:5174/#packs)。
+- **进度与回放**　用同一浏览器和同一网址打开即可继续存档。抽卡、图鉴和阵容可离线使用，比赛录像需要联网。
 
 ## 玩法
 
