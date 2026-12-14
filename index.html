@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11243c">
+  <title>关键一抽 · 足球球员抽卡</title>
+  <link rel="preload" as="image" href="./assets/opening-tunnel.webp">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./opening.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand" href="#packs" aria-label="关键一抽，开包首页">
+        <span class="brand-mark" data-icon="bolt"></span>
+        <span>关键一抽</span>
+      </a>
+      <nav class="navigation" aria-label="游戏导航">
+        <a href="#packs" data-view="packs"><span data-icon="packs"></span>开包</a>
+        <a href="#collection" data-view="collection"><span data-icon="grid"></span>图鉴</a>
+        <a href="#squad" data-view="squad"><span data-icon="pitch"></span>首发阵容</a>
+      </nav>
+      <div class="header-controls">
+        <button class="icon-button sound-toggle" type="button" data-action="sound" aria-label="开启开包音效" aria-pressed="false">
+          <span data-icon="sound-off"></span>
+        </button>
+        <button class="wallet" type="button" data-action="wallet" aria-label="查看点数和免费补充">
+          <span class="coin" data-icon="coin"></span>
+          <span id="balance">1,600</span>
+          <span class="wallet-add" data-icon="plus"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <section id="packs" class="view">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <div class="season"><span></span> 世界杯时刻特辑</div>
+          <h1 id="hero-title">终场之前<span>经典时刻</span></h1>
+          <p>开出改变比赛的一球，回看它发生的瞬间。</p>
+          <div class="hero-actions">
+            <button type="button" class="tear-pack" data-draw="1" aria-label="打开单抽卡包，100 点" aria-describedby="pack-help">
+              <span class="tear-pack-rim" aria-hidden="true"></span>
+              <span class="tear-pack-seal" aria-hidden="true"><i></i><span data-icon="arrow"></span></span>
+              <span class="tear-pack-face" aria-hidden="true">
+                <span data-icon="pitch"></span><span class="tear-pack-title"><strong>单抽卡包</strong><span>100 点</span></span>
+              </span>
+            </button>
+            <button type="button" class="tear-pack tear-pack-ten" data-draw="10" aria-label="打开十连卡包，900 点" aria-describedby="pack-help">
+              <span class="tear-pack-rim" aria-hidden="true"></span>
+              <span class="tear-pack-seal" aria-hidden="true"><i></i><span data-icon="arrow"></span></span>
+              <span class="tear-pack-face" aria-hidden="true">
+                <span data-icon="packs"></span><span class="tear-pack-title"><strong>十连卡包</strong><span>900 点</span></span>
+              </span>
+            </button>
+          </div>
+          <p id="pack-help"><span class="pack-help-mouse">沿封条从左向右划开，也可点击</span><span class="pack-help-touch">手指沿封条向右划开，也可轻点</span></p>
+        </div>
+        <button class="cover-story" type="button" data-player="gotze-2014" aria-label="查看格策 2014 年世界杯决赛时刻卡">
+          <span class="cover-minute">113′</span><span class="cover-caption"><small>2014 世界杯决赛</small><strong>格策的制胜一击 ↗</strong></span>
+        </button>
+        <button type="button" class="odds-button" data-action="odds">
+          <span data-icon="info"></span>卡池概率
+        </button>
+      </section>
+
+      <section class="overview" aria-label="抽卡进度">
+        <div class="overview-item">
+          <span class="overview-icon" data-icon="grid"></span>
+          <div><span class="muted">图鉴收集</span><strong id="overview-collection">0 / 10,403</strong></div>
+          <div class="progress" aria-hidden="true"><span id="collection-progress"></span></div>
+        </div>
+        <div class="overview-item">
+          <span class="overview-icon" data-icon="packs"></span>
+          <div><span class="muted">累计抽卡</span><strong id="overview-draws">0 <small>抽</small></strong></div>
+        </div>
+        <div class="overview-item">
+          <span class="overview-icon gold" data-icon="star"></span>
+          <div><span class="muted">距离传奇保底</span><strong id="overview-pity">40 <small>抽</small></strong></div>
+          <div class="progress pity-progress" aria-hidden="true"><span id="pity-progress"></span></div>
+        </div>
+      </section>
+
+      <section class="featured" aria-labelledby="featured-title">
+        <div class="section-heading">
+          <div><h2 id="featured-title">比赛时刻</h2><p>点卡面上的播放键，回看决定比赛的一球</p></div>
+          <a href="#collection" class="text-link">查看完整图鉴 <span data-icon="arrow"></span></a>
+        </div>
+        <div class="card-grid featured-grid" id="featured-cards"></div>
+      </section>
+    </section>
+
+    <section id="collection" class="view inner-view" hidden>
+      <div class="page-heading">
+        <div><h1>球员图鉴</h1><p id="collection-summary"></p></div>
+      </div>
+      <div class="filters">
+        <label class="search"><span data-icon="search"></span><input id="player-search" type="search" placeholder="搜索球员、球队或赛季" aria-label="搜索球员、国家、球队或赛季"></label>
+        <label class="select"><span class="sr-only">位置</span><select id="position-filter"><option value="">全部位置</option></select></label>
+        <label class="select"><span class="sr-only">稀有度</span><select id="tier-filter"><option value="">全部稀有度</option></select></label>
+        <label class="select"><span class="sr-only">卡片类型</span><select id="type-filter"><option value="">全部卡型</option><option value="moment">时刻卡</option><option value="archive">世界杯档案卡</option><option value="photo-archive">实拍档案卡</option></select></label>
+        <label class="select"><span class="sr-only">照片状态</span><select id="photo-filter"><option value="">全部照片状态</option><option value="approved">已配图</option><option value="pending">待补照片</option></select></label>
+        <label class="owned-filter"><input id="owned-filter" type="checkbox">仅显示已收集</label>
+      </div>
+      <div class="card-grid" id="collection-cards"></div>
+      <nav id="collection-pages" class="collection-pages" aria-label="图鉴分页"></nav>
+      <p class="empty" id="collection-empty" hidden>没有符合当前筛选条件的球员。</p>
+    </section>
+
+    <section id="squad" class="view inner-view" hidden>
+      <div class="page-heading squad-heading">
+        <div><h1>首发阵容</h1><p>4-3-3 阵型 · 选择位置，把已收集的球员派上场。</p></div>
+        <button type="button" class="button button-primary" data-action="auto-squad">
+          <span data-icon="bolt"></span>自动排阵
+        </button>
+      </div>
+      <div class="squad-layout">
+        <div class="field" id="squad-field" aria-label="4-3-3 首发阵容"></div>
+        <aside class="squad-summary">
+          <h2>阵容概况</h2>
+          <div id="squad-metrics"></div>
+          <p>每位球员只能派出一个版本。自动排阵会从已收集的卡中按位置挑选最高评分的球员。</p>
+          <a class="text-link" href="#collection">查看球员图鉴 <span data-icon="arrow"></span></a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell site-footer"><span>进度保存在此浏览器</span><button type="button" class="footer-link" data-action="credits">资料与照片授权</button></footer>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top">
+      <h2 id="dialog-title"></h2>
+      <button type="button" class="icon-button" data-action="close" aria-label="关闭"><span data-icon="close"></span></button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="status" class="toast" role="status" hidden></div>
+</body>
+</html>
