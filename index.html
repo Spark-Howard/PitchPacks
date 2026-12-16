@@ -8,6 +8,7 @@
   <link rel="preload" as="image" href="./assets/opening-tunnel.webp">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./opening.css">
+  <link rel="stylesheet" href="./packs.css">
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
@@ -38,34 +39,27 @@
   <main class="shell" id="main">
     <section id="packs" class="view">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-content">
-          <div class="season"><span></span> 世界杯时刻特辑</div>
-          <h1 id="hero-title">终场之前<span>经典时刻</span></h1>
-          <p>开出改变比赛的一球，回看它发生的瞬间。</p>
+        <div class="series-story" aria-live="polite">
+          <button class="cover-story" type="button"><span class="cover-caption"></span></button>
+          <div class="series-copy">
+            <div class="season"></div>
+            <h1 id="hero-title"></h1>
+            <p id="series-description"></p>
+          </div>
+        </div>
+        <div class="pack-counter">
           <div class="hero-actions">
-            <button type="button" class="tear-pack" data-draw="1" aria-label="打开单抽卡包，100 点" aria-describedby="pack-help">
-              <span class="tear-pack-rim" aria-hidden="true"></span>
-              <span class="tear-pack-seal" aria-hidden="true"><i></i><span data-icon="arrow"></span></span>
-              <span class="tear-pack-face" aria-hidden="true">
-                <span data-icon="pitch"></span><span class="tear-pack-title"><strong>单抽卡包</strong><span>100 点</span></span>
-              </span>
-            </button>
-            <button type="button" class="tear-pack tear-pack-ten" data-draw="10" aria-label="打开十连卡包，900 点" aria-describedby="pack-help">
-              <span class="tear-pack-rim" aria-hidden="true"></span>
-              <span class="tear-pack-seal" aria-hidden="true"><i></i><span data-icon="arrow"></span></span>
-              <span class="tear-pack-face" aria-hidden="true">
-                <span data-icon="packs"></span><span class="tear-pack-title"><strong>十连卡包</strong><span>900 点</span></span>
-              </span>
+            <button type="button" class="tear-pack" data-draw="1" aria-describedby="pack-help"></button>
+            <button type="button" class="tear-pack tear-pack-ten" data-draw="10" aria-describedby="pack-help"></button>
+          </div>
+          <div class="pack-notes">
+            <p id="pack-help"><span class="pack-help-mouse">滑过封条、向右拖动或点击开包</span><span class="pack-help-touch">向右拖动撕包，或轻点卡包</span></p>
+            <button type="button" class="odds-button" data-action="odds">
+              <span data-icon="info"></span>卡池概率
             </button>
           </div>
-          <p id="pack-help"><span class="pack-help-mouse">沿封条从左向右划开，也可点击</span><span class="pack-help-touch">手指沿封条向右划开，也可轻点</span></p>
         </div>
-        <button class="cover-story" type="button" data-player="gotze-2014" aria-label="查看格策 2014 年世界杯决赛时刻卡">
-          <span class="cover-minute">113′</span><span class="cover-caption"><small>2014 世界杯决赛</small><strong>格策的制胜一击 ↗</strong></span>
-        </button>
-        <button type="button" class="odds-button" data-action="odds">
-          <span data-icon="info"></span>卡池概率
-        </button>
+        <div class="series-shelf" role="group" aria-label="选择卡包系列"></div>
       </section>
 
       <section class="overview" aria-label="抽卡进度">

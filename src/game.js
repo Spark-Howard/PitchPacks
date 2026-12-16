@@ -1,3 +1,4 @@
+import { SERIES } from './pack-series.js';
 import { BY_ID, FORMATION, PLAYERS, TIERS } from './players.js';
 
 export const STORAGE_KEY = 'pitch-packs-progress-v1';
@@ -6,13 +7,18 @@ export const PRICES = { 1: 100, 10: 900 };
 export const REFILL = 1000;
 export const SLOTS = FORMATION.flat();
 
-const pools = new Map(TIERS.map(tier => {
-  const sameTier = PLAYERS.filter(player => player.tier === tier.id);
-  return [tier.id, {
-    featured: sameTier.filter(player => !player.archive),
-    archives: sameTier.filter(player => player.archive),
-  }];
-}));
+function buildPool(cards) {
+  return new Map(TIERS.map(tier => {
+    const sameTier = cards.filter(player => player.tier === tier.id);
+    if (!sameTier.length) throw new Error('卡包缺少' + tier.label + '卡');
+    return [tier.id, {
+      featured: sameTier.filter(player => !player.archive),
+      archives: sameTier.filter(player => player.archive),
+    }];
+  }));
+}
+
+const pools = new Map(SERIES.map(series => [series.id, buildPool(series.cards)]));
 
 export function newSave() {
   return { points: 1600, draws: 0, pity: 0, owned: {}, squad: SLOTS.map(() => null) };
@@ -59,7 +65,9 @@ function pickTier(tiers, random) {
   return tiers.at(-1).id;
 }
 
-export function openPacks(save, quantity, random = Math.random) {
+export function openPacks(save, quantity, random = Math.random, seriesId = 'world') {
+  const series = pools.get(seriesId);
+  if (!series) return null;
   if (!Object.hasOwn(PRICES, quantity) || save.points < PRICES[quantity]) return null;
 
   const next = { ...save, points: save.points - PRICES[quantity], owned: { ...save.owned } };
@@ -71,7 +79,7 @@ export function openPacks(save, quantity, random = Math.random) {
     const guaranteed = next.pity === PITY - 1;
     const forceRare = quantity === 10 && index === 9 && !atLeastRare;
     const tier = guaranteed ? 'legend' : pickTier(forceRare ? rareOrBetter : TIERS, random);
-    const { featured, archives } = pools.get(tier);
+    const { featured, archives } = series.get(tier);
     const useArchive = archives.length && (!featured.length || random() >= .2);
     const pool = useArchive ? archives : featured;
     const player = pool[Math.floor(random() * pool.length)];

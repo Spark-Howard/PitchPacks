@@ -188,3 +188,11 @@ export function stopOpeningSound() {
   }
   voices.clear();
 }
+
+// Distance-triggered crinkles stop immediately when the finger stops moving.
+export function playFoilFriction(progress, speed) {
+  if (openingSoundState() !== 'on') return;
+  const now = context.currentTime + .003;
+  noise(now,.048,2300+progress*3700,1250+speed*1900,.09+speed*.23,progress*.76,1.45,.003);
+  noise(now+.012,.029,5800,2400,.08+speed*.14,.76-progress*.5,1,.002);
+}

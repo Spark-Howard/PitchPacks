@@ -130,48 +130,21 @@ dialog[data-kind="opening"] .dialog-top button { pointer-events: auto; backgroun
 .opening-wrapper {
   position: relative;
   width: clamp(103px, 32dvh, 224px);
-  aspect-ratio: 4 / 5.6;
+  aspect-ratio: 200 / 290;
   transform: translateY(25%) rotateZ(-11deg) rotateY(34deg) scale(.73);
 }
 .opening-wrapper-half {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 9px;
-  box-shadow: inset 0 0 0 1px #adbed7, inset 0 0 0 3px #111725;
-  background:
-    repeating-linear-gradient(110deg, #c8d4e14d 0 1px, transparent 1px 6px) top / 100% 9% no-repeat,
-    repeating-linear-gradient(110deg, #c8d4e14d 0 1px, transparent 1px 6px) bottom / 100% 9% no-repeat,
-    linear-gradient(124deg, #101727 9%, var(--shadow) 27%, var(--light) 32%, #202a38 40%, #0b101a 63%, var(--shadow) 85%, #131c2b);
+  border-radius: 1px;
 }
 .opening-wrapper-top {
-  clip-path: polygon(0 0, 100% 0, 100% 46%, 76% 50%, 62% 49%, 51% 55%, 34% 51%, 19% 57%, 0 55%);
+  clip-path: polygon(0 0, 100% 0, 100% 14%, 76% 13%, 62% 14%, 51% 13%, 34% 14%, 19% 13%, 0 14%);
 }
 .opening-wrapper-bottom {
-  clip-path: polygon(0 55%, 19% 57%, 34% 51%, 51% 55%, 62% 49%, 76% 50%, 100% 46%, 100% 100%, 0 100%);
+  clip-path: polygon(0 14%, 19% 13%, 34% 14%, 51% 13%, 62% 14%, 76% 13%, 100% 14%, 100% 100%, 0 100%);
 }
-.opening-wrapper-design {
-  position: absolute;
-  inset: 12% 9%;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 7px;
-  background:
-    linear-gradient(137deg, transparent 54%, #9ab8e333 54% 56%, transparent 56% 62%, #356aa757 62% 67%, transparent 67%),
-    repeating-linear-gradient(135deg, #bbcce719 0 1px, transparent 1px 20px);
-  border: 1px solid #cfdef24d;
-  border-radius: 4px;
-  color: #f2f7ff;
-  text-shadow: 0 2px 5px #02050f;
-}
-.opening-wrapper-design svg {
-  width: clamp(34px, 8vh, 60px);
-  color: #d7eaff;
-  filter: drop-shadow(0 0 8px #97b8ffba);
-}
-.opening-wrapper-design strong { font-size: clamp(10px, 1.9vh, 14px); letter-spacing: .14em; }
-
 .opening-card {
   position: relative;
   width: clamp(117px, 43dvh, 325px);
@@ -672,6 +645,24 @@ dialog[data-kind="opening"] .dialog-top button { pointer-events: auto; backgroun
 @keyframes opening-gate {
   from { translate: 0; }
   to { translate: var(--gate-x, -62%); }
+}
+.is-playing[data-phase="pack"] .pack-back {
+  display: grid; place-content: center; justify-items: center; gap: 8%;
+  background: repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 8px),
+    radial-gradient(ellipse,var(--shadow),#10152d 65%);
+  border: 4px double var(--light); border-radius: 6%;
+  box-shadow: inset 0 0 24px var(--shadow), 0 0 45px var(--shadow);
+  color: var(--light); letter-spacing: .11em;
+  animation: pack-flight var(--phase-time) ease-in both;
+}
+.pack-back img { width: 53%; filter: drop-shadow(0 8px 6px #0009); }
+.pack-back strong { font-size: clamp(11px,2.35dvh,20px); }
+@keyframes pack-flight {
+  from { transform: translateY(68%) rotateZ(7deg) rotateY(36deg) scale(.59); opacity: 0; }
+  28% { opacity: 1; }
+  54% { transform: translateY(-5%) rotateZ(-5deg) rotateY(-12deg) scale(1.04); }
+  81% { opacity: 1; }
+  to { transform: translateY(-4%) rotateY(88deg) scale(1.8); opacity: 0; }
 }
 @keyframes opening-pack {
   0% { opacity: 0; transform: translateY(24%) rotateZ(-16deg) rotateY(40deg) scale(.68); }

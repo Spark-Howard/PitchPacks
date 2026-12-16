@@ -1,3 +1,5 @@
+import { SERIES } from './pack-series.js';
+import { wrapperArt } from './pack-art.js';
 import { animateOpening, openingLineup } from './reveal.js';
 import { goalMoves, openingPosition, openingTeam } from './opening-data.js';
 import { createReplayFrame, openingClips, playOpeningReplay } from './replay.js';
@@ -41,6 +43,7 @@ const photoCount = PLAYERS.filter(player => player.photo).length;
 let collectionPage = 1;
 const searchIndex = new Map(PLAYERS.map(p => [p.id, searchKey([p.name, p.latin, p.squad, p.country, p.year, p.highlight, p.year + p.event, p.moment?.opponent].join('|'))]));
 let save = loadSave();
+let selected = SERIES[0];
 let currentView;
 let lastResult = null;
 let dialogSource = null;
@@ -49,6 +52,7 @@ let statusTimeout;
 let stopOpening;
 let nextOpening;
 let drawing = false;
+const packControls = new Map();
 
 for (const element of document.querySelectorAll('[data-icon]')) {
   element.innerHTML = icon(element.dataset.icon);
@@ -216,14 +220,56 @@ function showDialog(kind, title, markup) {
   close.focus({ preventScroll: true });
 }
 
+function selectSeries(series) {
+  if (drawing || dialog.open || !series) return;
+  selected = series;
+  const cover = BY_ID.get(series.cover);
+  const story = $('.cover-story');
+  story.dataset.player = cover.id;
+  story.setAttribute('style', playerPortrait(cover));
+  story.setAttribute('aria-label', '查看' + cover.name + ' ' + cover.year + ' 年球员卡');
+  $('.cover-caption').textContent = cover.name + ' · ' + cover.year + ' ↗';
+  $('.season').textContent = series.kind + '  /  ' + format(series.cards.length) + ' 张卡';
+  $('#hero-title').textContent = series.name + '包';
+  $('#series-description').textContent = series.description;
+
+  for (const item of document.querySelectorAll('[data-series]')) {
+    item.setAttribute('aria-pressed', item.dataset.series === series.id);
+  }
+  for (const button of document.querySelectorAll('.tear-pack')) {
+    packControls.get(button)?.reset();
+    const quantity = Number(button.dataset.draw);
+    const label = quantity === 1 ? '单抽' : '十连';
+    button.setAttribute('aria-label', series.name + '包，' + label + '，' + PRICES[quantity] + ' 点');
+    button.innerHTML = `
+      <span class="foil-object" aria-hidden="true">
+        <span class="pack-lining"></span>
+        <span class="tear-pack-rim">${wrapperArt(series, quantity, 'rim' + quantity)}</span>
+        <span class="tear-pack-face">${wrapperArt(series, quantity, 'pack' + quantity)}</span>
+        <span class="tear-pack-seal"><span>${icon('arrow')}</span></span>
+        <canvas width="820" height="440"></canvas>
+      </span>
+      <span class="tear-pack-title" aria-hidden="true"><strong>${label}</strong>${icon('coin')}${PRICES[quantity]}</span>`;
+  }
+}
+
 function showOdds() {
-  showDialog('odds', '卡池概率', `
-    <p class="dialog-intro">每抽先决定稀有度。同档内同时有精选卡与世界杯档案卡时，20% 抽精选、80% 抽档案，再在对应卡组中等概率抽取一张。</p>
-    <div class="odds-list">${TIERS.map(tier => `<div class="tier-${tier.id}"><span><i></i>${tier.label}</span><strong>${tier.chance}%</strong></div>`).join('')}</div>
+  const tiers = TIERS.map(tier => {
+    const cards = selected.cards.filter(card => card.tier === tier.id);
+    const heading = `<span><i></i>${tier.label} · ${format(cards.length)} 张</span><strong>${tier.chance}%</strong>`;
+    if (selected.id === 'world') return `<div class="tier-${tier.id}">${heading}</div>`;
+    return `<details class="tier-${tier.id}"><summary>${heading}</summary>
+      <ul>${cards.map(card => `<li>${escapeText(card.name)} · ${escapeText(String(card.year))}</li>`).join('')}</ul>
+    </details>`;
+  });
+  showDialog('odds', selected.name + '包 · 卡池概率', `
+    <p class="dialog-intro">${selected.description}，共 ${format(selected.cards.length)} 张。</p>
+    <p class="dialog-intro">每抽先决定稀有度。同档内同时有精选卡与世界杯档案卡时，20% 抽精选、80% 抽档案，再在对应卡组中等概率抽取一张。仅有一组时直接从该组抽取。</p>
+    <div class="odds-list">${tiers.join('')}</div>
     <div class="dialog-rules">
       <p><strong>传奇保底</strong>　连续未抽到传奇时，第 ${PITY} 抽必出传奇。抽到传奇后重新计数。</p>
       <p><strong>十连保底</strong>　前九张均低于稀有时，第十张从稀有、史诗、传奇中按原权重抽取。</p>
-      <p>单抽与十连共享传奇保底进度。重复卡会累计持有张数。</p>
+      <p>所有系列的单抽与十连共享传奇保底进度。重复卡会累计持有张数。</p>
     </div>`);
 }
 
@@ -251,7 +297,7 @@ function revealPack(index, alreadyTorn = false) {
     ...(star.moment ? ['比赛时刻'] : []), ...(clip ? ['录像回放'] : []),
   ];
   const title = quantity === 1 ? '开启球员卡' : lineup.length > 1 ? `十连开包 · ${index + 1} / ${lineup.length}` : '十连开包';
-  const packFace = `<span class="opening-wrapper-design">${icon('pitch')}<strong>关键一抽</strong></span>`;
+  const packFace = half => wrapperArt(lastResult.series, quantity, half);
   showDialog('opening', title, `
     <div class="opening-stage tier-${star.tier}${star.moment ? ' opening-moment' : ''}" data-tier="${star.tier}" data-phase="${includePack ? 'pack' : 'flag'}">
       <div class="opening-tunnel" aria-hidden="true"></div>
@@ -259,10 +305,13 @@ function revealPack(index, alreadyTorn = false) {
       <div class="opening-architecture" aria-hidden="true"><i></i><i></i></div>
       <canvas class="opening-effects" aria-hidden="true"></canvas>
       ${includePack ? `<div class="opening-scene opening-pack-scene" aria-hidden="true">
-        <div class="opening-wrapper">
-          <div class="opening-wrapper-half opening-wrapper-top">${packFace}</div>
-          <div class="opening-wrapper-half opening-wrapper-bottom">${packFace}</div>
-        </div>
+        ${alreadyTorn ? `<div class="opening-wrapper pack-back">
+          <img src="./assets/ball-${quantity === 10 ? 'gold' : 'silver'}.png" alt="">
+          <strong>${lastResult.series.name}包</strong></div>` :
+          `<div class="opening-wrapper">
+            <div class="opening-wrapper-half opening-wrapper-top">${packFace('top')}</div>
+            <div class="opening-wrapper-half opening-wrapper-bottom">${packFace('bottom')}</div>
+          </div>`}
       </div>` : ''}
       <div class="opening-scene opening-flag-scene" aria-hidden="true">
         <div class="opening-flag-display">
@@ -361,7 +410,7 @@ function showResult() {
   const newCount = cards.filter(card => card.count === 1).length;
   const hasLegend = cards.some(card => card.player.tier === 'legend');
   showDialog(quantity === 1 ? 'single' : 'results', hasLegend ? '开出传奇球员！' : quantity === 1 ? '开包结果' : '十连抽结果', `
-    <p class="dialog-intro">获得 ${cards.length} 张卡 · 新收集 ${newCount} 个版本</p>
+    <p class="dialog-intro">${lastResult.series.name}包 · 获得 ${cards.length} 张卡 · 新收集 ${newCount} 个版本</p>
     <div class="result-grid">${cards.map((card, index) => `<div class="result-entry${card === best ? ' result-featured' : ''}" style="--result-index:${index}">${playerCard(card.player, { ...card, result: true })}</div>`).join('')}</div>
     <div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close">收下卡片</button>
     <button class="button button-primary" type="button" data-draw="${quantity}">${icon('bolt')}再抽一次<span class="button-cost">${PRICES[quantity]}</span></button></div>`);
@@ -463,17 +512,13 @@ async function draw(quantity, pack) {
   if (drawing || (dialog.open && dialog.dataset.kind === 'opening')) return;
   drawing = true;
   try {
-    const result = await updateSave(current => openPacks(current, quantity));
+    const result = await updateSave(current => openPacks(current, quantity, Math.random, selected.id));
     if (result === null) showWallet(quantity);
     if (result) {
       const lineup = openingLineup(result.cards);
-      lastResult = { cards: result.cards, quantity, lineup };
+      lastResult = { cards: result.cards, quantity, lineup, series: selected };
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return showResult();
-      if (pack) {
-        pack.classList.add('is-torn');
-        playOpeningCue('pack', lineup[0].player.tier);
-        await new Promise(resolve => setTimeout(resolve, 224));
-      }
+      if (pack) await packControls.get(pack).finish(lineup[0].player.tier);
       revealPack(0, Boolean(pack));
     }
   } finally {
@@ -487,7 +532,7 @@ async function openFromButton(button) {
   try {
     await draw(Number(button.dataset.draw), button.matches('.tear-pack') ? button : null);
   } finally {
-    button.classList.remove('is-torn');
+    packControls.get(button)?.reset();
     button.disabled = false;
   }
 }
@@ -520,6 +565,10 @@ document.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button) return;
   const { action, draw: quantity, player, slot, assign, index } = button.dataset;
+  if (button.dataset.series) {
+    selectSeries(SERIES.find(item => item.id === button.dataset.series));
+    return;
+  }
   if (button.dataset.page) {
     collectionPage += Number(button.dataset.page);
     renderCollection();
@@ -573,7 +622,16 @@ function filterCollection() {
   collectionPage = 1;
   renderCollection();
 }
-for (const pack of document.querySelectorAll('.tear-pack')) bindPackTear(pack, openFromButton, prepareSound);
+$('.series-shelf').innerHTML = SERIES.map(series => `
+  <button type="button" data-series="${series.id}" aria-label="${series.name}包，${series.kind}">
+    ${wrapperArt(series, 1, 'mini-' + series.id)}
+    <span><small>${series.kind}</small><strong>${series.id === 'madrid' ? '<span class="full-club-name">皇家马德里</span><span class="short-club-name">皇马</span>' : series.name}</strong></span>
+  </button>`).join('');
+selectSeries(selected);
+for (const pack of document.querySelectorAll('.tear-pack')) {
+  packControls.set(pack, bindPackTear(pack, openFromButton, prepareSound,
+    () => !drawing && !dialog.open && currentView === 'packs'));
+}
 document.addEventListener('pointerdown', event => {
   if (event.isTrusted && event.pointerType === 'mouse' && !event.target.closest('[data-action="sound"]')) prepareSound();
 });
